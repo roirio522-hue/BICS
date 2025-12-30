@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সাংগঠনিক সার্ভে - ২০২৫</title>
+    <style>
+        body { font-family: 'SolaimanLipi', Arial, sans-serif; background-color: #f4f7f6; margin: 0; padding: 15px; }
+        .survey-container { max-width: 600px; margin: 20px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); border-top: 8px solid #2ecc71; }
+        h2 { text-align: center; color: #2c3e50; margin-bottom: 25px; }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 8px; color: #34495e; }
+        input[type="text"], input[type="tel"], select, textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; outline: none; }
+        textarea { height: 100px; resize: vertical; }
+        .options-group { display: flex; flex-direction: column; gap: 10px; }
+        .radio-opt { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px; border: 1px solid #eee; border-radius: 6px; transition: 0.3s; }
+        .radio-opt:hover { background: #f9f9f9; }
+        #submit-btn { width: 100%; padding: 15px; background: #2ecc71; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+        #success-msg { display: none; text-align: center; padding: 40px 20px; }
+        .success-icon { font-size: 60px; color: #2ecc71; }
+    </style>
+</head>
+<body>
+
+<div class="survey-container" id="survey-box">
+    <h2>সাংগঠনিক সার্ভে ফরম</h2>
+    
+    <div class="input-group">
+        <label>১. আপনার নাম:</label>
+        <input type="text" id="name" placeholder="নাম লিখুন" required>
+    </div>
+
+    <div class="input-group">
+        <label>২. ফোন নাম্বার:</label>
+        <input type="tel" id="phone" placeholder="০১৭XXXXXXXX" required>
+    </div>
+
+    <div class="input-group">
+        <label>৩. সাংগঠনিক মান:</label>
+        <select id="org_level">
+            <option value="">মান নির্বাচন করুন</option>
+            <option value="সমর্থক">সমর্থক</option>
+            <option value="কর্মী">কর্মী</option>
+            <option value="সাথী">সাথী</option>
+            <option value="সদস্য">সদস্য</option>
+        </select>
+    </div>
+
+    <hr style="margin: 30px 0; border: 0; border-top: 1px solid #eee;">
+
+    <div class="input-group">
+        <label>৪. আপনি ছাত্রশিবিরের কাছ থেকে কি চান?</label>
+        <textarea id="expectation" placeholder="আপনার মতামত লিখুন..."></textarea>
+    </div>
+
+    <div class="input-group">
+        <label>৫. ছাত্রশিবির ব্যতীত আপনি কোন রাজনৈতিক দলকে পছন্দ করেন?</label>
+        <select id="other_party">
+            <option value="কেউ না">কাউকে না</option>
+            <option value="বাংলাদেশ জামায়াতে ইসলামী">বাংলাদেশ জামায়াতে ইসলামী</option>
+            <option value="বাংলাদেশ জাতীয়তাবাদী দল (BNP)">বাংলাদেশ জাতীয়তাবাদী দল (BNP)</option>
+            <option value="জাতীয় পার্টি">জাতীয় পার্টি</option>
+            <option value="এনসিপি (NCP)">এনসিপি (NCP)</option>
+            <option value="বাংলাদেশ আওয়ামী লীগ">বাংলাদেশ আওয়ামী লীগ</option>
+        </select>
+    </div>
+
+    <div class="input-group">
+        <label>৬. আপনি কি পাঁচ ওয়াক্ত নামাজ আদায় করেন?</label>
+        <div class="options-group">
+            <label class="radio-opt"><input type="radio" name="namaz" value="হ্যাঁ"> হ্যাঁ</label>
+            <label class="radio-opt"><input type="radio" name="namaz" value="না"> না</label>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label>৭. আপনি কি ছাত্রশিবির থেকে আসা দায়িত্ব পালন করেন?</label>
+        <div class="options-group">
+            <label class="radio-opt"><input type="radio" name="duty" value="হ্যাঁ"> হ্যাঁ</label>
+            <label class="radio-opt"><input type="radio" name="duty" value="না"> না</label>
+        </div>
+    </div>
+
+    <button id="submit-btn" onclick="sendSurvey()">সার্ভে সাবমিট করুন</button>
+</div>
+
+<div class="survey-container" id="success-msg">
+    <div class="success-icon">✔</div>
+    <h2>জাজাকাল্লাহু খাইরান!</h2>
+    <p>আপনার মূল্যবান তথ্যগুলো সফলভাবে সংগৃহীত হয়েছে।</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script>
+    (function(){
+        emailjs.init("rDX2fWYHmgGgfh5r-"); // আপনার Public Key
+    })();
+
+    function sendSurvey() {
+        const name = document.getElementById('name').value;
+        const phone = document.getElementById('phone').value;
+        const org_level = document.getElementById('org_level').value;
+        const expectation = document.getElementById('expectation').value;
+        const other_party = document.getElementById('other_party').value;
+        
+        const namaz = document.querySelector('input[name="namaz"]:checked')?.value || "তথ্য নেই";
+        const duty = document.querySelector('input[name="duty"]:checked')?.value || "তথ্য নেই";
+
+        if(!name || !phone || !org_level) {
+            alert("অনুগ্রহ করে আপনার নাম, ফোন এবং সাংগঠনিক মান নিশ্চিত করুন।");
+            return;
+        }
+
+        const templateParams = {
+            student_name: name,
+            phone_number: phone,
+            org_level: org_level,
+            expectation: expectation,
+            political_choice: other_party,
+            prayer_status: namaz,
+            duty_status: duty
+        };
+
+        // আপনার Service ID এবং Template ID ব্যবহার করুন
+        emailjs.send('service_r1k3cpc', 'template_wcltegj', templateParams)
+            .then(function(response) {
+                document.getElementById('survey-box').style.display = 'none';
+                document.getElementById('success-msg').style.display = 'block';
+                window.scrollTo(0,0);
+            }, function(error) {
+                alert("দুঃখিত, তথ্য পাঠাতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+            });
+    }
+</script>
+
+</body>
+</html>
